@@ -276,6 +276,13 @@ watch(
   height: 100%;
 }
 
+@media (max-width: 768px) {
+  /* o BottomNav é fixo: reserva a altura dele para o composer não ficar por baixo */
+  .chat {
+    height: calc(100% - var(--bottom-nav-height));
+  }
+}
+
 .chat-header {
   display: flex;
   align-items: center;
@@ -349,6 +356,17 @@ watch(
   max-width: 860px;
   margin: 0 auto;
   padding: 24px 24px 32px;
+}
+
+@media (max-width: 768px) {
+  .chat-header {
+    gap: 8px;
+    padding: 10px 12px;
+  }
+
+  .messages-inner {
+    padding: 16px 14px 24px;
+  }
 }
 
 .regenerate-row {

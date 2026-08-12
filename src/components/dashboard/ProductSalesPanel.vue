@@ -51,6 +51,7 @@ const maxWon = computed(() => Math.max(1, ...rows.value.map((r) => r.stats.won))
 <style scoped>
 .panel {
   padding: 18px 20px;
+  overflow: auto;
 }
 
 .panel-header {
