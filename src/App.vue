@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import AppSidebar from '@/components/layout/AppSidebar.vue'
 import BottomNav from '@/components/layout/BottomNav.vue'
+import PwaStatus from '@/components/layout/PwaStatus.vue'
 </script>
 
 <template>
@@ -12,13 +13,15 @@ import BottomNav from '@/components/layout/BottomNav.vue'
       </Transition>
     </main>
     <BottomNav />
+    <PwaStatus />
   </div>
 </template>
 
 <style scoped>
 .app {
   display: flex;
-  height: 100%;
+  min-height: 100dvh;
+  height: 100dvh;
 }
 
 .app-main {

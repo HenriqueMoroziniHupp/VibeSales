@@ -59,6 +59,7 @@
 html,
 body {
   height: 100%;
+  overscroll-behavior: none;
 }
 
 body {
@@ -69,10 +70,13 @@ body {
   background: var(--bg);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  overscroll-behavior-y: none;
 }
 
 #app {
-  height: 100%;
+  min-height: 100%;
 }
 
 h1,
@@ -98,6 +102,7 @@ button {
   border: none;
   outline: none;
   -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
 
 button:focus {
@@ -295,7 +300,7 @@ button:focus {
 
 @media (max-width: 768px) {
   .page {
-    padding: 20px 16px calc(var(--bottom-nav-height) + 24px);
+    padding: calc(20px + env(safe-area-inset-top)) 16px calc(var(--bottom-nav-height) + env(safe-area-inset-bottom) + 24px);
   }
 }
 

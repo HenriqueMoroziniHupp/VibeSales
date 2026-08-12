@@ -1,0 +1,23 @@
+{
+  "name": "VibeSales",
+  "short_name": "VibeSales",
+  "description": "Seu copiloto de vendas para SaaS.",
+  "lang": "pt-BR",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone"],
+  "background_color": "#1c1917",
+  "theme_color": "#1c1917",
+  "orientation": "any",
+  "categories": ["business", "productivity"],
+  "prefer_related_applications": false,
+  "shortcuts": [
+    { "name": "Dashboard", "short_name": "Início", "url": "./#/", "icons": [{ "src": "./icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }] },
+    { "name": "Conversas", "short_name": "Conversas", "url": "./#/conversas", "icons": [{ "src": "./icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }] }
+  ],
+  "icons": [
+    { "src": "./icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

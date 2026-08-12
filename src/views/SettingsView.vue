@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, shallowRef, useTemplateRef } from 'vue'
-import { Check, ChevronDown, Chrome, Eye, EyeOff, Globe, Loader2, X } from 'lucide-vue-next'
+import { Check, ChevronDown, Chrome, Download, Eye, EyeOff, Globe, Loader2, Share, X } from 'lucide-vue-next'
 import { useSettingsStore } from '@/stores/settings'
+import { usePwa } from '@/composables/usePwa'
 import {
   chromeAiAvailability,
   isChromeAiSupported,
@@ -11,6 +12,7 @@ import { AiError, testProvider } from '@/services/ai'
 
 const settingsStore = useSettingsStore()
 const settings = computed(() => settingsStore.settings)
+const { canInstall, install, needsIosInstallGuide } = usePwa()
 
 // ---- disponibilidade da IA do Chrome ----
 
@@ -148,6 +150,19 @@ function selectProvider(provider: 'chrome' | 'openrouter') {
         </p>
       </div>
     </header>
+
+    <section v-if="canInstall || needsIosInstallGuide" class="card install-card">
+      <div class="install-icon"><Download :size="18" /></div>
+      <div class="install-copy">
+        <h2 class="install-title">Instalar app</h2>
+        <p v-if="canInstall" class="install-description">Abra o VibeSales direto da sua tela inicial.</p>
+        <p v-else class="install-description">No Safari, use Compartilhar e “Adicionar à Tela de Início”.</p>
+      </div>
+      <button v-if="canInstall" type="button" class="btn btn-primary install-action" @click="install">
+        <Download :size="15" /> Instalar
+      </button>
+      <Share v-else :size="18" class="install-share" aria-hidden="true" />
+    </section>
 
     <div class="provider-cards">
       <!-- IA do Chrome -->
@@ -300,6 +315,38 @@ function selectProvider(provider: 'chrome' | 'openrouter') {
 .settings-page {
   max-width: 720px;
   margin: 0;
+}
+
+.install-card {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-bottom: 16px;
+  padding: 15px 16px;
+}
+
+.install-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border-radius: 11px;
+  background: var(--green-soft);
+  color: var(--green);
+}
+
+.install-copy { min-width: 0; flex: 1; }
+.install-title { font-size: 14px; font-weight: 700; }
+.install-description { margin-top: 1px; color: var(--ink-2); font-size: 12.5px; }
+.install-action { flex: none; }
+.install-share { flex: none; color: var(--ink-3); }
+
+@media (max-width: 480px) {
+  .install-card { align-items: flex-start; flex-wrap: wrap; }
+  .install-copy { min-width: calc(100% - 51px); }
+  .install-action { width: 100%; }
 }
 
 .provider-cards {
