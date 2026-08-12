@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, shallowRef, useTemplateRef } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, shallowRef, useTemplateRef } from 'vue'
 import { Check, ChevronDown, Chrome, Eye, EyeOff, Globe, Loader2, X } from 'lucide-vue-next'
 import { useSettingsStore } from '@/stores/settings'
 import {
@@ -58,6 +58,7 @@ const MODEL_SUGGESTIONS = [
 ]
 
 const modelMenuOpen = shallowRef(false)
+const modelMenuPlacement = shallowRef<'down' | 'up'>('down')
 const modelCombobox = useTemplateRef<HTMLDivElement>('modelCombobox')
 const filteredModelSuggestions = computed(() => {
   const query = settings.value.openRouterModel.trim().toLowerCase()
@@ -69,6 +70,26 @@ function selectSuggestedModel(model: string) {
   modelMenuOpen.value = false
 }
 
+async function openModelMenu() {
+  modelMenuOpen.value = true
+  await nextTick()
+
+  const rect = modelCombobox.value?.getBoundingClientRect()
+  if (!rect) return
+
+  const spaceBelow = window.innerHeight - rect.bottom - 8
+  const spaceAbove = rect.top - 8
+  modelMenuPlacement.value = spaceBelow < 220 && spaceAbove > spaceBelow ? 'up' : 'down'
+}
+
+function toggleModelMenu() {
+  if (modelMenuOpen.value) {
+    modelMenuOpen.value = false
+    return
+  }
+  void openModelMenu()
+}
+
 function closeModelMenu(event: PointerEvent) {
   const target = event.target
   if (target instanceof Node && !modelCombobox.value?.contains(target)) {
@@ -77,7 +98,20 @@ function closeModelMenu(event: PointerEvent) {
 }
 
 onMounted(() => document.addEventListener('pointerdown', closeModelMenu))
-onBeforeUnmount(() => document.removeEventListener('pointerdown', closeModelMenu))
+function repositionModelMenu() {
+  if (modelMenuOpen.value) void openModelMenu()
+}
+
+onMounted(() => {
+  window.addEventListener('resize', repositionModelMenu)
+  window.addEventListener('scroll', repositionModelMenu, true)
+})
+
+onBeforeUnmount(() => {
+  document.removeEventListener('pointerdown', closeModelMenu)
+  window.removeEventListener('resize', repositionModelMenu)
+  window.removeEventListener('scroll', repositionModelMenu, true)
+})
 
 // ---- teste de conexão ----
 
@@ -197,7 +231,7 @@ function selectProvider(provider: 'chrome' | 'openrouter') {
             role="combobox"
             aria-controls="model-suggestions"
             :aria-expanded="modelMenuOpen"
-            @focus="modelMenuOpen = true"
+            @focus="openModelMenu"
             @keydown.escape="modelMenuOpen = false"
           />
           <button
@@ -214,11 +248,17 @@ function selectProvider(provider: 'chrome' | 'openrouter') {
             class="model-combobox-toggle"
             aria-label="Exibir modelos sugeridos"
             :aria-expanded="modelMenuOpen"
-            @click="modelMenuOpen = !modelMenuOpen"
+            @click="toggleModelMenu"
           >
             <ChevronDown :size="16" />
           </button>
-          <div v-if="modelMenuOpen" id="model-suggestions" class="model-combobox-menu" role="listbox">
+          <div
+            v-if="modelMenuOpen"
+            id="model-suggestions"
+            class="model-combobox-menu"
+            :class="{ 'model-combobox-menu-up': modelMenuPlacement === 'up' }"
+            role="listbox"
+          >
             <button
               v-for="model in filteredModelSuggestions"
               :key="model"
@@ -468,6 +508,11 @@ function selectProvider(provider: 'chrome' | 'openrouter') {
   border-radius: var(--radius-sm);
   background: var(--surface);
   box-shadow: var(--shadow-md, 0 8px 24px rgb(28 25 23 / 0.12));
+}
+
+.model-combobox-menu-up {
+  top: auto;
+  bottom: calc(100% + 5px);
 }
 
 .model-combobox-option {
