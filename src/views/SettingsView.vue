@@ -48,12 +48,13 @@ const availabilityInfo = computed(() => {
 const showKey = shallowRef(false)
 
 const MODEL_SUGGESTIONS = [
+  'openai/gpt-5.6-luna',
   'anthropic/claude-haiku-4.5',
-  'anthropic/claude-sonnet-4.5',
-  'openai/gpt-4o-mini',
-  'google/gemini-2.5-flash',
+  '~deepseek/deepseek-v4-flash-latest',
+  'google/gemma-4-26b-a4b-it',
+  'qwen/qwen3.7-flash',
   'meta-llama/llama-3.3-70b-instruct',
-  'deepseek/deepseek-chat',
+  'mistralai/mistral-small-2603',
 ]
 
 // ---- teste de conexão ----
