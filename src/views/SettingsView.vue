@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed, onMounted, shallowRef } from 'vue'
-import { Check, Chrome, Eye, EyeOff, Globe, Loader2 } from 'lucide-vue-next'
+import { computed, onBeforeUnmount, onMounted, shallowRef, useTemplateRef } from 'vue'
+import { Check, ChevronDown, Chrome, Eye, EyeOff, Globe, Loader2, X } from 'lucide-vue-next'
 import { useSettingsStore } from '@/stores/settings'
 import {
   chromeAiAvailability,
@@ -56,6 +56,28 @@ const MODEL_SUGGESTIONS = [
   'meta-llama/llama-3.3-70b-instruct',
   'mistralai/mistral-small-2603',
 ]
+
+const modelMenuOpen = shallowRef(false)
+const modelCombobox = useTemplateRef<HTMLDivElement>('modelCombobox')
+const filteredModelSuggestions = computed(() => {
+  const query = settings.value.openRouterModel.trim().toLowerCase()
+  return MODEL_SUGGESTIONS.filter((model) => model.toLowerCase().includes(query))
+})
+
+function selectSuggestedModel(model: string) {
+  settings.value.openRouterModel = model
+  modelMenuOpen.value = false
+}
+
+function closeModelMenu(event: PointerEvent) {
+  const target = event.target
+  if (target instanceof Node && !modelCombobox.value?.contains(target)) {
+    modelMenuOpen.value = false
+  }
+}
+
+onMounted(() => document.addEventListener('pointerdown', closeModelMenu))
+onBeforeUnmount(() => document.removeEventListener('pointerdown', closeModelMenu))
 
 // ---- teste de conexão ----
 
@@ -165,17 +187,53 @@ function selectProvider(provider: 'chrome' | 'openrouter') {
 
       <div class="field">
         <label class="label" for="or-model">Modelo</label>
-        <input
-          id="or-model"
-          v-model="settings.openRouterModel"
-          class="input"
-          list="model-suggestions"
-          placeholder="Ex.: anthropic/claude-haiku-4.5"
-          spellcheck="false"
-        />
-        <datalist id="model-suggestions">
-          <option v-for="model in MODEL_SUGGESTIONS" :key="model" :value="model" />
-        </datalist>
+        <div ref="modelCombobox" class="model-combobox" :class="{ open: modelMenuOpen }">
+          <input
+            id="or-model"
+            v-model="settings.openRouterModel"
+            class="model-combobox-input"
+            placeholder="Digite um modelo personalizado"
+            spellcheck="false"
+            role="combobox"
+            aria-controls="model-suggestions"
+            :aria-expanded="modelMenuOpen"
+            @focus="modelMenuOpen = true"
+            @keydown.escape="modelMenuOpen = false"
+          />
+          <button
+            v-if="settings.openRouterModel"
+            type="button"
+            class="model-combobox-clear"
+            aria-label="Limpar modelo"
+            @click="settings.openRouterModel = ''"
+          >
+            <X :size="15" />
+          </button>
+          <button
+            type="button"
+            class="model-combobox-toggle"
+            aria-label="Exibir modelos sugeridos"
+            :aria-expanded="modelMenuOpen"
+            @click="modelMenuOpen = !modelMenuOpen"
+          >
+            <ChevronDown :size="16" />
+          </button>
+          <div v-if="modelMenuOpen" id="model-suggestions" class="model-combobox-menu" role="listbox">
+            <button
+              v-for="model in filteredModelSuggestions"
+              :key="model"
+              type="button"
+              class="model-combobox-option"
+              role="option"
+              @click="selectSuggestedModel(model)"
+            >
+              {{ model }}
+            </button>
+            <span v-if="!filteredModelSuggestions.length" class="model-combobox-empty">
+              Nenhuma sugestão encontrada
+            </span>
+          </div>
+        </div>
         <p class="hint">
           Qualquer modelo do
           <a href="https://openrouter.ai/models" target="_blank" rel="noreferrer">catálogo do OpenRouter</a>
@@ -326,6 +384,117 @@ function selectProvider(provider: 'chrome' | 'openrouter') {
   gap: 8px;
 }
 
+.model-combobox {
+  position: relative;
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.model-combobox:focus-within,
+.model-combobox.open {
+  border-color: var(--ink-2);
+  box-shadow: var(--ring);
+}
+
+.model-combobox-input {
+  width: 100%;
+  min-width: 0;
+  padding: 9px 70px 9px 12px;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+}
+
+.model-combobox-input::placeholder {
+  color: var(--ink-3);
+}
+
+.model-combobox-toggle {
+  position: absolute;
+  right: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink-3);
+  cursor: pointer;
+}
+
+.model-combobox-clear {
+  position: absolute;
+  right: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 30px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink-3);
+  cursor: pointer;
+}
+
+.model-combobox-clear:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.model-combobox-toggle:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.model-combobox-menu {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 5px);
+  right: 0;
+  left: 0;
+  max-height: 220px;
+  overflow-y: auto;
+  padding: 4px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  box-shadow: var(--shadow-md, 0 8px 24px rgb(28 25 23 / 0.12));
+}
+
+.model-combobox-option {
+  display: block;
+  width: 100%;
+  padding: 9px 10px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.model-combobox-option:hover {
+  background: var(--surface-2);
+}
+
+.model-combobox-empty {
+  display: block;
+  padding: 9px 10px;
+  color: var(--ink-3);
+  font-size: 13px;
+}
+
 .hint a {
   color: var(--ink-2);
   font-weight: 600;
@@ -361,4 +530,5 @@ function selectProvider(provider: 'chrome' | 'openrouter') {
     transform: rotate(360deg);
   }
 }
+
 </style>
